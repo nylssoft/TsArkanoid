@@ -13,3 +13,8 @@ and notices when redistributing dependencies or build artifacts.
 | [Vite](https://vite.dev/) | Development server and production bundler | [MIT License](https://github.com/vitejs/vite/blob/main/packages/vite/LICENSE.md) |
 
 For the license applying to TsArkanoid itself, see [`LICENSE`](../LICENSE).
+
+## Original game and assets
+
+The Arkanoid implementation, level definitions, sound effects, and images were
+ported from [MynaAPIServer](https://github.com/nylssoft/MynaAPIServer).
