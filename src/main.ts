@@ -8,7 +8,7 @@ async function start(): Promise<void> {
         await arkanoid.init();
     } catch (error) {
         console.error("Arkanoid initialization failed:", error);
-        controls.create(document.body, "p", "status-message", `Arkanoid could not start: ${String(error)}`).setAttribute("role", "alert");
+        controls.create(document.body, "p", "alert alert-danger m-3", `Arkanoid could not start: ${String(error)}`).setAttribute("role", "alert");
     }
 }
 

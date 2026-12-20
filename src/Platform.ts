@@ -77,10 +77,6 @@ export const utils = {
         });
     },
 
-    async fetchHelp(url: string): Promise<string> {
-        return text(await fetchJson(url));
-    },
-
     is_mobile(): boolean {
         return window.matchMedia("(max-width: 480px)").matches;
     },
