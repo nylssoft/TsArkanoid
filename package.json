@@ -1,6 +1,6 @@
 {
   "name": "tsarkanoid",
-  "version": "1.2.8",
+  "version": "1.2.9",
   "description": "A TypeScript Arkanoid clone",
   "private": true,
   "scripts": {
@@ -12,6 +12,9 @@
   "keywords": [],
   "author": "Niels Stockfleth",
   "license": "GPL-3.0-only",
+  "dependencies": {
+    "bootstrap": "^5.3.7"
+  },
   "devDependencies": {
     "typescript": "^7.0.2",
     "vite": "^7.0.6"

@@ -3,17 +3,7 @@
     -webkit-user-select: none;
 }
 
-body {
-    margin: 0;
-    background-color: black;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 18pt;
-    color: white;
-}
-
 input {
-    font-size: 18pt;
-    margin: 0;
     user-select: text;
     -webkit-user-select: text;
 }
@@ -28,6 +18,8 @@ input {
     position: absolute;
     left: 100px;
     top: 50px;
+    display: block;
+    background: #000;
     touch-action: none;
 }
 
@@ -43,138 +35,62 @@ input {
     top: 70px;
 }
 
-#sound-button-id {
+.sound-button {
     position: absolute;
     top: 10px;
     left: 700px;
-    cursor: pointer;
 }
 
-.highscores, .addhighscore {
-    color: white;
-    background-color: black;
+.game-menu {
     position: absolute;
     left: 270px;
     top: 140px;
-    width: 240px;
-    height: 230px;
-    padding-left: 10px;
     z-index: 1;
+    width: 240px;
+    max-width: calc(100vw - 2rem);
+}
+
+.highscore-panels {
+    display: grid;
+}
+
+.highscores,
+.addhighscore {
+    grid-area: 1 / 1;
+    min-height: 230px;
 }
 
 .highscores {
-    font-size: 14pt;
+    font-size: 0.875rem;
+    overflow-y: auto;
 }
 
-.addhighscore {
-    font-size: 18pt;
+.menu-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
 }
 
-.newgame, .continuegame {
-    position: absolute;
-    left: 310px;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 11pt;
-    z-index: 1;
-    background-color: black;
-    color: lightgreen;
-    border: 2px solid lightgreen;
-    padding: 10pt;
-    width: 140px;
-    cursor: pointer;
-}
-
-.newgame {
-    top: 390px;
+.newgame,
+.continuegame {
+    width: 160px;
 }
 
 .continuegame {
-    top: 450px;
-}
-
-.help-div {
-    position: absolute;
-    inset: 0;
-    background-color: black;
-    opacity: 0.9;
-    z-index: 10;
-}
-
-.help-content {
-    position: absolute;
-    left: 200px;
-    top: 20px;
-    margin-right: 200px;
-}
-
-.help-item {
     display: block;
-    color: white;
-    font-size: 14pt;
+    margin: 20px auto 0;
 }
 
-.help-ok {
-    font-size: 11pt;
-    background-color: black;
-    color: lightgreen;
-    border: 2px solid lightgreen;
-    padding: 10pt;
-    margin-top: 10pt;
-    margin-bottom: 50pt;
-    cursor: pointer;
-}
-
-.invisible-div {
-    display: none;
-}
-
-.help-button {
-    position: absolute;
-    left: 470px;
-    top: 390px;
-    z-index: 1;
-    cursor: pointer;
-}
-
-.copyright {
+.game-version {
     position: absolute;
     left: 90px;
     top: 800px;
-    padding: 10pt;
-    font-size: 8pt;
-    color: lightgreen;
-}
-
-.button {
-    background-color: blue;
-    border: 2px solid #008CBA;
-    color: white;
-    text-align: center;
-    display: inline-block;
-    cursor: pointer;
-    font-size: 18pt;
-    margin-top: 5pt;
-    margin-right: 10pt;
-    padding: 5pt;
-}
-
-.button:hover {
-    background-color: #008CBA;
-    color: darkblue;
-}
-
-.status-message {
-    position: relative;
-    font-size: 11pt;
-    color: lightgreen;
-    background-color: black;
+    padding: 10px;
 }
 
 @media (max-width: 480px) {
-    body, .button {
-        font-size: 11pt;
-    }
-
     .wrap-body {
         min-height: 650px;
     }
@@ -193,36 +109,18 @@ input {
         top: 60px;
     }
 
-    #sound-button-id {
+    .sound-button {
         left: 300px;
     }
 
-    .highscores, .addhighscore {
+    .game-menu {
         left: 60px;
         width: 230px;
-        padding: 5px;
     }
 
-    .newgame, .continuegame {
-        left: 90px;
-    }
-
-    .help-content {
-        left: 10px;
-        margin-right: 10px;
-    }
-
-    .help-button {
-        left: 240px;
-    }
-
-    .copyright {
+    .game-version {
         left: 10px;
         top: 620px;
         padding: 0;
-    }
-
-    .username-input {
-        width: 100pt;
     }
 }

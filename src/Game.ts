@@ -1,6 +1,8 @@
+import "bootstrap/dist/css/bootstrap.min.css";
 import "./Game.css";
 import { controls } from "./Controls";
 import { utils, _T, type HighScoreEntry } from "./Platform";
+import { getHelpText } from "./Help";
 import soundImage from "./assets/kmix.png";
 import muteImage from "./assets/kmixdocked_mute.png";
 import helpImage from "./assets/help.png";
@@ -219,7 +221,7 @@ export const arkanoid = (() => {
     let inputUserName: HTMLInputElement;
     let startGameButton: HTMLButtonElement;
     let continueGameButton: HTMLButtonElement;
-    let helpDiv: HTMLDivElement;
+    let helpModalElement: HTMLDivElement;
 
     // --- state
 
@@ -1342,7 +1344,7 @@ export const arkanoid = (() => {
     const updateGameInfo = () => {
         const visibilty = gameStarted && !gameOver ? "hidden" : "visible";
         const elems = [];
-        elems.push(document.getElementById("copyright-id"));
+        elems.push(document.getElementById("version-id"));
         elems.push(document.getElementById("help-button-id"));
         elems.forEach(elem => {
             if (elem) {
@@ -1770,7 +1772,7 @@ export const arkanoid = (() => {
         const target = e.target;
         const element = target instanceof Element ? target : null;
         const editable = element instanceof HTMLElement ? element : element?.parentElement;
-        return helpDiv.classList.contains("help-div") ||
+        return helpModalElement.classList.contains("show") ||
             !!element?.closest("input, textarea, select") || !!editable?.isContentEditable;
     };
 
@@ -1778,6 +1780,13 @@ export const arkanoid = (() => {
         keyLeftPressed = false;
         keyRightPressed = false;
         keySpeedYPressed = false;
+    };
+
+    const showHelp = async (content: HTMLElement): Promise<void> => {
+        releaseMovementKeys();
+        content.innerHTML = getHelpText(utils.get_locale());
+        const { default: Modal } = await import("bootstrap/js/dist/modal");
+        Modal.getOrCreateInstance(helpModalElement).show();
     };
 
     const onMouseDown = (e: MouseEvent) => {
@@ -1949,10 +1958,10 @@ export const arkanoid = (() => {
 
     // --- rendering HTML elements
 
-    const renderCopyright = (parent: HTMLElement) => {
-        const div = controls.createDiv(parent, "copyright");
-        div.id = "copyright-id";
-        div.textContent = `${_T("HEADER_ARKANOID")} ${version}. ${_T("TEXT_COPYRIGHT_YEAR")} ${_T("COPYRIGHT")}.`;
+    const renderVersion = (parent: HTMLElement) => {
+        const div = controls.createDiv(parent, "game-version text-body-secondary");
+        div.id = "version-id";
+        controls.create(div, "small", undefined, `${_T("HEADER_ARKANOID")} v${version}`);
     };
 
     const renderHighScoreEntries = () => {
@@ -1962,7 +1971,7 @@ export const arkanoid = (() => {
             highScores = h;
             let pos = 1;
             highScores.forEach(hs => {
-                const e = controls.createDiv(highScoreDiv, "highscore");
+                const e = controls.createDiv(highScoreDiv, "highscore py-1 border-bottom border-secondary");
                 e.textContent = `${pos}. ${hs.name} - ${hs.score}`;
                 e.title = _T("INFO_HIGHSCORE_1_2_3", hs.score, hs.level, utils.format_date_string(hs.created));
                 pos++;
@@ -1972,15 +1981,15 @@ export const arkanoid = (() => {
     };
 
     const renderHighScores = (parent: HTMLElement) => {
-        highScoreDiv = controls.createDiv(parent, "highscores");
+        highScoreDiv = controls.createDiv(parent, "highscores bg-dark text-body border border-secondary rounded p-2");
         highScoreDiv.style.visibility = "hidden";
-        addHighScoreDiv = controls.createDiv(parent, "addhighscore");
+        addHighScoreDiv = controls.createDiv(parent, "addhighscore bg-dark text-body border border-secondary rounded p-2");
         addHighScoreDiv.style.visibility = "hidden";
-        const msg = controls.createDiv(addHighScoreDiv, undefined);
+        const msg = controls.createDiv(addHighScoreDiv, "mb-2");
         msg.textContent = _T("INFO_CONGRAT_HIGHSCORE");
-        inputUserName = controls.createInputField(addHighScoreDiv, _T("TEXT_NAME"), () => addHighScore(), "username-input", 10, 10);
+        inputUserName = controls.createInputField(addHighScoreDiv, _T("TEXT_NAME"), () => addHighScore(), "form-control form-control-sm username-input", 10, 10);
         inputUserName.placeholder = _T("TEXT_NAME");
-        const div = controls.createDiv(addHighScoreDiv);
+        const div = controls.createDiv(addHighScoreDiv, "mt-2");
         controls.createButton(div, _T("BUTTON_OK"), () => addHighScore());
         renderHighScoreEntries();
     };
@@ -2041,30 +2050,47 @@ export const arkanoid = (() => {
     };
 
     const renderSoundButton = (parent: HTMLElement) => {
-        const imgSound = controls.createImg(parent, undefined, 32, 32, muteImage, _T("BUTTON_ENABLE_SOUND"));
+        const soundButton = controls.create(parent, "button", "btn p-0 border-0 bg-transparent sound-button");
+        soundButton.type = "button";
+        const imgSound = controls.createImg(soundButton, undefined, 32, 32, muteImage, _T("BUTTON_ENABLE_SOUND"));
         imgSound.id = "sound-button-id";
-        imgSound.addEventListener("click", () => { void toggleSoundButton().catch(error => reportError("Unable to change sound", error)); });
+        soundButton.addEventListener("click", () => { void toggleSoundButton().catch(error => reportError("Unable to change sound", error)); });
     };
 
-    const onUpdateHelp = (show: boolean) => {
-        if (helpDiv) {
-            if (show) releaseMovementKeys();
-            helpDiv.className = show ? "help-div" : "invisible-div";
-            controls.removeAllChildren(helpDiv);
-            if (show) {
-                const contentDiv = controls.createDiv(helpDiv, "help-content");
-                const mdDiv = controls.createDiv(contentDiv, "help-item");
-                void utils.fetchHelp(`/api/pwdman/markdown/help-arkanoid?locale=${encodeURIComponent(utils.get_locale())}`).then(html => { mdDiv.innerHTML = html; }).catch(error => { mdDiv.textContent = "Unable to load help."; console.error("Unable to load help", error); });
-                controls.createButton(contentDiv, _T("BUTTON_OK"), () => onUpdateHelp(false), undefined, "help-ok").focus();
-            }
-        }
-    };
+    const renderHelp = (parent: HTMLElement): HTMLButtonElement => {
+        const helpButton = controls.create(parent, "button", "btn p-0 border-0 bg-transparent help-button");
+        helpButton.type = "button";
+        helpButton.setAttribute("aria-label", _T("BUTTON_HELP"));
+        controls.createImg(helpButton, undefined, 24, 24, helpImage, _T("BUTTON_HELP"));
+        helpButton.id = "help-button-id";
 
-    const renderHelp = (parent: HTMLElement) => {
-        const helpImg = controls.createImg(parent, "help-button", 24, 24, helpImage, _T("BUTTON_HELP"));
-        helpImg.addEventListener("click", () => onUpdateHelp(true));
-        helpImg.id = "help-button-id";
-        helpDiv = controls.createDiv(parent, "invisible-div");
+        helpModalElement = controls.create(parent, "div", "modal fade");
+        helpModalElement.id = "help-modal";
+        helpModalElement.tabIndex = -1;
+        helpModalElement.setAttribute("aria-labelledby", "help-modal-title");
+        helpModalElement.setAttribute("aria-hidden", "true");
+
+        const dialog = controls.createDiv(helpModalElement, "modal-dialog modal-lg modal-dialog-scrollable");
+        const content = controls.createDiv(dialog, "modal-content");
+        const header = controls.createDiv(content, "modal-header");
+        const title = controls.create(header, "h2", "modal-title fs-5", _T("BUTTON_HELP"));
+        title.id = "help-modal-title";
+        const closeButton = controls.create(header, "button", "btn-close");
+        closeButton.type = "button";
+        closeButton.setAttribute("aria-label", utils.get_locale().toLowerCase().startsWith("de") ? "Hilfe schließen" : "Close help");
+        closeButton.setAttribute("data-bs-dismiss", "modal");
+
+        const helpBody = controls.createDiv(content, "modal-body");
+        const helpContent = controls.createDiv(helpBody);
+        controls.create(helpBody, "p", "text-body-secondary", `${_T("TEXT_COPYRIGHT_YEAR")} ${_T("COPYRIGHT")}`);
+        const footer = controls.createDiv(content, "modal-footer");
+        const okButton = controls.create(footer, "button", "btn btn-secondary", _T("BUTTON_OK"));
+        okButton.type = "button";
+        okButton.setAttribute("data-bs-dismiss", "modal");
+        helpButton.addEventListener("click", () => {
+            void showHelp(helpContent).catch(error => reportError("Unable to open help", error));
+        });
+        return helpButton;
     };
 
     const render = async () => {
@@ -2073,11 +2099,15 @@ export const arkanoid = (() => {
         wrapBody.id = "wrap-body-id";
         const all = controls.createDiv(wrapBody);
         renderSoundButton(all);
-        renderHelp(all);
-        renderHighScores(all);
-        renderCopyright(all);
-        startGameButton = controls.createButton(all, _T("BUTTON_START_GAME"), () => { void startNewGame(true).catch(error => reportError("Unable to start game", error)); }, "newgame", "newgame");
-        continueGameButton = controls.createButton(all, _T("BUTTON_CONTINUE_GAME"), () => { void startNewGame(true, true).catch(error => reportError("Unable to continue game", error)); }, "continuegame", "continuegame");
+        const helpButton = renderHelp(all);
+        const menu = controls.createDiv(all, "game-menu");
+        const panels = controls.createDiv(menu, "highscore-panels");
+        renderHighScores(panels);
+        renderVersion(all);
+        const actions = controls.createDiv(menu, "menu-actions");
+        startGameButton = controls.createButton(actions, _T("BUTTON_START_GAME"), () => { void startNewGame(true).catch(error => reportError("Unable to start game", error)); }, "newgame", "btn btn-primary newgame");
+        actions.appendChild(helpButton);
+        continueGameButton = controls.createButton(menu, _T("BUTTON_CONTINUE_GAME"), () => { void startNewGame(true, true).catch(error => reportError("Unable to continue game", error)); }, "continuegame", "btn btn-outline-success continuegame");
         await renderArkanoid(all);
         document.addEventListener("mousedown", onMouseDown);
         document.addEventListener("mousemove", onMouseMove);

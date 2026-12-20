@@ -8,7 +8,7 @@ Choose **Start game** to play, or **Continue game** to restart at the last reach
 
 Press `p` to pause, `h` for help, and use the sound icon to enable or disable sound. Debug mode (`?debug`) enables level skipping with `l`. High scores are loaded from `/api/arkanoid/highscore`; enter a name after a qualifying game.
 
-Like TsTetrisClassic, the game omits the portal menu, visible title, cookie banner, and copyright link. On startup it uses the portal's current language in the same tab and origin, falling back to the saved language or browser language. It uses a plain black background, without downloading pictures or performing authentication.
+Like TsTetrisClassic, the game omits the portal menu, visible title, cookie banner, and copyright link. On startup it uses the portal's current language in the same tab and origin, falling back to the saved language or browser language. It uses Bootstrap's dark theme with a black background, without downloading pictures or performing authentication.
 
 ## Development
 
@@ -18,7 +18,7 @@ Run `npm run typecheck` to type-check the source and `npm run build` to generate
 
 Run `npm test` for focused regression checks.
 
-Deploy the contents of `dist` under `/arkanoid/` on the same origin as MynaAPIServer. Keep `/api/arkanoid/highscore`, the `/api/pwdman` localization and help endpoints, and `/locale` available. Level definitions, sound effects, and button images are bundled locally; there is no dependency on the original JavaScript scripts. The port version is 1.2.8, one patch above the original 1.2.7.
+Deploy the contents of `dist` under `/arkanoid/` on the same origin as MynaAPIServer. Keep `/api/arkanoid/highscore`, `/api/pwdman` localization, and `/locale` available. Game help is bundled in German and English. Level definitions, sound effects, and button images are bundled locally; there is no dependency on the original JavaScript scripts. The port version is 1.2.9; the original was 1.2.7.
 
 The **Build TsArkanoid** GitHub Actions workflow can be run manually to build the application and download the `dist` artifact.
 
