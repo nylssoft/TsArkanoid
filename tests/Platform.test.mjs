@@ -52,16 +52,36 @@ test("high scores validate server data and reject unsuccessful responses", async
     await assert.rejects(utils.fetchHighScores(), /503/);
 });
 
-test("localization uses the portal's saved language and replaces positional arguments", async t => {
+test("localization uses the portal's current language and replaces positional arguments", async t => {
     globalThis.document = { documentElement: {} };
-    window.localStorage.setItem("locale", "de-DE");
+    window.localStorage.setItem("locale", "en");
+    window.sessionStorage.setItem("portal-display-locale", "de");
     const urls = [];
     t.mock.method(globalThis, "fetch", async url => {
         urls.push(url);
         return Response.json(urls.length === 1 ? "/locale/de.json" : { INFO_LEVEL_1: "Level {0}" });
     });
     await utils.set_locale();
-    assert.deepEqual(urls, ["/api/pwdman/locale/url/de-DE", "http://localhost:8080/locale/de.json"]);
+    assert.deepEqual(urls, ["/api/pwdman/locale/url/de", "http://localhost:8080/locale/de.json"]);
     assert.equal(_T("INFO_LEVEL_1", 3), "Level 3");
-    assert.equal(document.documentElement.lang, "de-DE");
+    assert.equal(document.documentElement.lang, "de");
+});
+
+test("locale selection respects portal changes and standalone fallbacks on startup", async () => {
+    const cases = [
+        { portal: "en", local: "de", session: "de", expected: "en" },
+        { portal: "de", local: "en", session: "en", expected: "de" },
+        { local: "de-DE", session: "en", expected: "de-DE" },
+        { session: "en", expected: "en" },
+        { expected: navigator.language },
+    ];
+    for (const [index, item] of cases.entries()) {
+        window.localStorage = storage();
+        window.sessionStorage = storage();
+        if (item.portal) window.sessionStorage.setItem("portal-display-locale", item.portal);
+        if (item.local) window.localStorage.setItem("locale", item.local);
+        if (item.session) window.sessionStorage.setItem("locale", item.session);
+        const { utils: freshUtils } = await server.ssrLoadModule(`/Platform.ts?locale-test=${index}`);
+        assert.equal(freshUtils.get_locale(), item.expected);
+    }
 });

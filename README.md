@@ -8,7 +8,7 @@ Choose **Start game** to play, or **Continue game** to restart at the last reach
 
 Press `p` to pause, `h` for help, and use the sound icon to enable or disable sound. Debug mode (`?debug`) enables level skipping with `l`. High scores are loaded from `/api/arkanoid/highscore`; enter a name after a qualifying game.
 
-Like TsTetrisClassic, the game omits the portal menu, visible title, cookie banner, and copyright link. It uses the portal's saved language and a plain black background, without downloading pictures or performing authentication.
+Like TsTetrisClassic, the game omits the portal menu, visible title, cookie banner, and copyright link. On startup it uses the portal's current language in the same tab and origin, falling back to the saved language or browser language. It uses a plain black background, without downloading pictures or performing authentication.
 
 ## Development
 

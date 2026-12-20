@@ -52,7 +52,8 @@ export const utils = {
 
     get_locale(): string {
         if (!locale) {
-            locale = readStorage("localStorage", "locale") || readStorage("sessionStorage", "locale") || navigator.language;
+            locale = readStorage("sessionStorage", "portal-display-locale") || readStorage("localStorage", "locale") ||
+                readStorage("sessionStorage", "locale") || navigator.language;
         }
         return locale;
     },
